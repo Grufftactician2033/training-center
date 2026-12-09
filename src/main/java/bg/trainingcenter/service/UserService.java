@@ -1,7 +1,9 @@
 package bg.trainingcenter.service;
 
+import bg.trainingcenter.model.Discipline;
 import bg.trainingcenter.model.Role;
 import bg.trainingcenter.model.User;
+import bg.trainingcenter.repository.DisciplineRepository;
 import bg.trainingcenter.repository.UserRepository;
 import bg.trainingcenter.web.dto.UserForm;
 import org.apache.logging.log4j.LogManager;
@@ -10,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 
 // Бизнес логика за потребителите
@@ -20,10 +23,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final DisciplineRepository disciplineRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       DisciplineRepository disciplineRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.disciplineRepository = disciplineRepository;
     }
 
     public List<User> findAll() {
@@ -53,5 +59,26 @@ public class UserService {
     // Админът създава само организатори и преподаватели (по заданието)
     public List<Role> rolesAdminCanCreate() {
         return List.of(Role.ORGANIZER, Role.LECTURER);
+    }
+
+    // ---------- Профили на преподаватели ----------
+
+    public List<User> findLecturersWithDisciplines() {
+        return userRepository.findWithDisciplinesByRoleOrderByFullName(Role.LECTURER);
+    }
+
+    public User getLecturer(Long id) {
+        return userRepository.findWithDisciplinesById(id)
+                .filter(u -> u.getRole() == Role.LECTURER)
+                .orElseThrow(() -> new IllegalArgumentException("Няма такъв преподавател"));
+    }
+
+    // Заменя дисциплините на преподавателя с избраните
+    @Transactional
+    public void updateDisciplines(Long lecturerId, List<Long> disciplineIds) {
+        User lecturer = getLecturer(lecturerId);
+        List<Discipline> chosen = disciplineIds == null ? List.of() : disciplineRepository.findAllById(disciplineIds);
+        lecturer.setDisciplines(new HashSet<>(chosen));
+        log.info("Преподавател {} има {} дисциплини", lecturer.getUsername(), chosen.size());
     }
 }

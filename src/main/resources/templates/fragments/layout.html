@@ -12,6 +12,21 @@
     <div class="container">
         <a class="navbar-brand" th:href="@{/}">Учебен център</a>
         <ul class="navbar-nav me-auto">
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                <a class="nav-link" th:href="@{/manage/groups}">Групи</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                <a class="nav-link" th:href="@{/manage/courses}">Курсове</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                <a class="nav-link" th:href="@{/manage/rooms}">Зали</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                <a class="nav-link" th:href="@{/manage/disciplines}">Дисциплини</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                <a class="nav-link" th:href="@{/admin/lecturers}">Преподаватели</a>
+            </li>
             <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                 <a class="nav-link" th:href="@{/admin/users}">Потребители</a>
             </li>
@@ -24,5 +39,11 @@
         </form>
     </div>
 </nav>
+
+<!-- Съобщения за успех/грешка след пренасочване (flash) -->
+<div th:fragment="alerts">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Успех</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">Грешка</div>
+</div>
 </body>
 </html>

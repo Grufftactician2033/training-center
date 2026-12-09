@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Курс')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width: 600px;">
+    <h1 class="h3 mb-3" th:text="${courseForm.id == null} ? 'Нов курс' : 'Редакция на курс'">Курс</h1>
+    <form th:action="@{/manage/courses}" th:object="${courseForm}" method="post" class="card card-body">
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+            <label class="form-label">Име</label>
+            <input class="form-control" th:field="*{name}">
+            <div class="text-danger small" th:errors="*{name}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Ниво</label>
+            <select class="form-select" th:field="*{level}">
+                <option value="">-- изберете --</option>
+                <option th:each="l : ${levels}" th:value="${l}" th:text="${l.label}">Начално</option>
+            </select>
+            <div class="text-danger small" th:errors="*{level}"></div>
+        </div>
+        <div class="row">
+            <div class="col mb-3">
+                <label class="form-label">Хорариум (часове)</label>
+                <input class="form-control" type="number" th:field="*{hours}">
+                <div class="text-danger small" th:errors="*{hours}"></div>
+            </div>
+            <div class="col mb-3">
+                <label class="form-label">Цена (лв.)</label>
+                <input class="form-control" type="number" step="0.01" th:field="*{price}">
+                <div class="text-danger small" th:errors="*{price}"></div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Запиши</button>
+            <a class="btn btn-secondary" th:href="@{/manage/courses}">Отказ</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

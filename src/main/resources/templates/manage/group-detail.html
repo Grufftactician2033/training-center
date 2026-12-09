@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Група')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3" th:text="'Група ' + ${group.name}">Група</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Основни данни за групата -->
+    <div class="card card-body mb-4">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Курс:</strong> <span th:text="${group.course.name}">Курс</span></p>
+                <p class="mb-1"><strong>Преподавател:</strong> <span th:text="${group.lecturer.fullName}">Име</span></p>
+                <p class="mb-1"><strong>Зала:</strong> <span th:text="${group.room.name}">Зала</span></p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Период:</strong>
+                    <span th:text="${#temporals.format(group.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(group.endDate, 'dd.MM.yyyy')}">период</span></p>
+                <p class="mb-1"><strong>Курсисти:</strong>
+                    <span th:text="${studentCount} + ' / ' + ${group.maxStudents}">0 / 20</span></p>
+                <form class="d-flex gap-2 align-items-center" method="post"
+                      th:action="@{/manage/groups/{id}/status(id=${group.id})}">
+                    <strong>Статус:</strong>
+                    <select class="form-select form-select-sm w-auto" name="status">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                                th:selected="${s == group.status}">Статус</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Смени</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- График на занятията -->
+    <h2 class="h5">График</h2>
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Дата</th><th>Час</th><th>Тема</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${sessions}">
+            <td th:text="${#temporals.format(s.startTime, 'dd.MM.yyyy')}">01.01.2027</td>
+            <td th:text="${#temporals.format(s.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(s.endTime, 'HH:mm')}">18:00 – 21:00</td>
+            <td th:text="${s.topic}">Тема</td>
+            <td>
+                <form method="post" th:action="@{/manage/groups/{g}/sessions/{s}/delete(g=${group.id}, s=${s.id})}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Изтрий</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(sessions)}"><td colspan="4" class="text-muted">Няма занятия</td></tr>
+        </tbody>
+    </table>
+
+    <!-- Форма за ново занятие -->
+    <form th:action="@{/manage/groups/{id}/sessions(id=${group.id})}" th:object="${sessionForm}"
+          method="post" class="card card-body mb-5">
+        <h3 class="h6">Ново занятие</h3>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"
+             th:each="err : ${#fields.globalErrors()}" th:text="${err}">Грешка</div>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <input class="form-control" type="date" th:field="*{date}">
+                <div class="text-danger small" th:errors="*{date}"></div>
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" type="time" th:field="*{startTime}">
+                <div class="text-danger small" th:errors="*{startTime}"></div>
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" type="time" th:field="*{endTime}">
+                <div class="text-danger small" th:errors="*{endTime}"></div>
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" th:field="*{topic}" placeholder="Тема (по желание)">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit">Добави</button>
+            </div>
+        </div>
+    </form>
+</div>
+</body>
+</html>

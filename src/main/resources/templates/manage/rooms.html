@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Зали')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width: 700px;">
+    <h1 class="h3 mb-3">Зали</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <form th:action="@{/manage/rooms}" method="post" class="d-flex gap-2 mb-4">
+        <input class="form-control" name="name" placeholder="Име, напр. Зала 101" required>
+        <input class="form-control" name="capacity" type="number" min="1" placeholder="Места" required style="max-width: 120px;">
+        <button class="btn btn-primary" type="submit">Добави</button>
+    </form>
+
+    <table class="table table-striped">
+        <thead><tr><th>Зала</th><th>Места</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rooms}">
+            <td th:text="${r.name}">Зала 101</td>
+            <td th:text="${r.capacity}">20</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

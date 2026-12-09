@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Курсове')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Курсове</h1>
+        <a class="btn btn-primary" th:href="@{/manage/courses/new}">Нов курс</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <table class="table table-striped">
+        <thead>
+        <tr><th>Име</th><th>Ниво</th><th>Хорариум</th><th>Цена (лв.)</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${courses}">
+            <td th:text="${c.name}">Java за начинаещи</td>
+            <td th:text="${c.level.label}">Начално</td>
+            <td th:text="${c.hours} + ' ч.'">40 ч.</td>
+            <td th:text="${#numbers.formatDecimal(c.price, 1, 2)}">300.00</td>
+            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/manage/courses/{id}/edit(id=${c.id})}">Редакция</a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

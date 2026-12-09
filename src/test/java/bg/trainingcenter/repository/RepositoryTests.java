@@ -31,8 +31,10 @@ class RepositoryTests {
 
     @Test
     void savesCourseGroupAndEnrollment() {
-        User lecturer = newUser("ivanov", Role.LECTURER);
-        User student = newUser("petrova", Role.STUDENT);
+        // Колко преподаватели има в базата преди теста (може да сте създали от сайта)
+        int lecturersBefore = userRepository.findByRole(Role.LECTURER).size();
+        User lecturer = newUser("test_ivanov", Role.LECTURER);
+        User student = newUser("test_petrova", Role.STUDENT);
 
         Course course = new Course();
         course.setName("Java за начинаещи");
@@ -42,7 +44,7 @@ class RepositoryTests {
         courseRepository.save(course);
 
         Room room = new Room();
-        room.setName("Зала 101");
+        room.setName("Тестова зала (RepositoryTests)");
         room.setCapacity(20);
         roomRepository.save(room);
 
@@ -62,8 +64,8 @@ class RepositoryTests {
         enrollmentRepository.save(enrollment);
 
         assertEquals(1, enrollmentRepository.countByGroupId(group.getId()));
-        assertTrue(userRepository.findByUsername("petrova").isPresent());
-        assertEquals(1, userRepository.findByRole(Role.LECTURER).size());
+        assertTrue(userRepository.findByUsername("test_petrova").isPresent());
+        assertEquals(lecturersBefore + 1, userRepository.findByRole(Role.LECTURER).size());
     }
 
     private User newUser(String username, Role role) {

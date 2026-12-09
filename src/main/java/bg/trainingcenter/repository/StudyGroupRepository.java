@@ -1,7 +1,19 @@
 package bg.trainingcenter.repository;
 
 import bg.trainingcenter.model.StudyGroup;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+import java.util.Optional;
+
 public interface StudyGroupRepository extends JpaRepository<StudyGroup, Long> {
+
+    // @EntityGraph зарежда курса, преподавателя и залата с една заявка,
+    // за да може страницата да ги покаже
+    @EntityGraph(attributePaths = {"course", "lecturer", "room"})
+    List<StudyGroup> findAllByOrderByStartDateDesc();
+
+    @EntityGraph(attributePaths = {"course", "lecturer", "room"})
+    Optional<StudyGroup> findWithDetailsById(Long id);
 }

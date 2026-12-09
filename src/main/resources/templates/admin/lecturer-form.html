@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Профил на преподавател')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width: 600px;">
+    <h1 class="h3 mb-3" th:text="${lecturer.fullName}">Преподавател</h1>
+    <form th:action="@{/admin/lecturers/{id}(id=${lecturer.id})}" method="post" class="card card-body">
+        <p>Отбележете дисциплините, които преподава:</p>
+        <!-- ![id] взима само номерата на дисциплините на преподавателя -->
+        <div class="form-check" th:each="d : ${disciplines}">
+            <input class="form-check-input" type="checkbox" name="disciplineIds"
+                   th:value="${d.id}" th:id="'d' + ${d.id}"
+                   th:checked="${#lists.contains(lecturer.disciplines.![id], d.id)}">
+            <label class="form-check-label" th:for="'d' + ${d.id}" th:text="${d.name}">Java</label>
+        </div>
+        <p class="text-muted" th:if="${#lists.isEmpty(disciplines)}">
+            Първо добавете дисциплини от менюто „Дисциплини“.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">Запиши</button>
+            <a class="btn btn-secondary" th:href="@{/admin/lecturers}">Отказ</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

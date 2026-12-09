@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Нова група')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width: 600px;">
+    <h1 class="h3 mb-3">Нова група</h1>
+    <form th:action="@{/manage/groups}" th:object="${groupForm}" method="post" class="card card-body">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"
+             th:each="err : ${#fields.globalErrors()}" th:text="${err}">Грешка</div>
+        <div class="mb-3">
+            <label class="form-label">Име на групата</label>
+            <input class="form-control" th:field="*{name}" placeholder="напр. Java-2026-1">
+            <div class="text-danger small" th:errors="*{name}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Курс</label>
+            <select class="form-select" th:field="*{courseId}">
+                <option value="">-- изберете --</option>
+                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.name}">Курс</option>
+            </select>
+            <div class="text-danger small" th:errors="*{courseId}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Преподавател</label>
+            <select class="form-select" th:field="*{lecturerId}">
+                <option value="">-- изберете --</option>
+                <option th:each="l : ${lecturers}" th:value="${l.id}" th:text="${l.fullName}">Преподавател</option>
+            </select>
+            <div class="text-danger small" th:errors="*{lecturerId}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Зала</label>
+            <select class="form-select" th:field="*{roomId}">
+                <option value="">-- изберете --</option>
+                <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.name} + ' (' + ${r.capacity} + ' места)'">Зала</option>
+            </select>
+            <div class="text-danger small" th:errors="*{roomId}"></div>
+        </div>
+        <div class="row">
+            <div class="col mb-3">
+                <label class="form-label">Начало</label>
+                <input class="form-control" type="date" th:field="*{startDate}">
+                <div class="text-danger small" th:errors="*{startDate}"></div>
+            </div>
+            <div class="col mb-3">
+                <label class="form-label">Край</label>
+                <input class="form-control" type="date" th:field="*{endDate}">
+                <div class="text-danger small" th:errors="*{endDate}"></div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Максимален брой курсисти</label>
+            <input class="form-control" type="number" min="1" th:field="*{maxStudents}">
+            <div class="text-danger small" th:errors="*{maxStudents}"></div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Създай</button>
+            <a class="btn btn-secondary" th:href="@{/manage/groups}">Отказ</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

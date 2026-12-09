@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Преподаватели')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Преподаватели</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <table class="table table-striped">
+        <thead><tr><th>Име</th><th>E-mail</th><th>Дисциплини</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${lecturers}">
+            <td th:text="${l.fullName}">Име</td>
+            <td th:text="${l.email}">mail</td>
+            <td>
+                <span class="badge bg-secondary me-1" th:each="d : ${l.disciplines}" th:text="${d.name}">Java</span>
+            </td>
+            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/lecturers/{id}(id=${l.id})}">Дисциплини</a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
