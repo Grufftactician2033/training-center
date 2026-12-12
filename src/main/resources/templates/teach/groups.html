@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Моите групи')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Моите групи</h1>
+    <table class="table table-striped">
+        <thead><tr><th>Група</th><th>Курс</th><th>Зала</th><th>Период</th><th>Статус</th></tr></thead>
+        <tbody>
+        <tr th:each="g : ${groups}">
+            <td><a th:href="@{/teach/groups/{id}(id=${g.id})}" th:text="${g.name}">Група</a></td>
+            <td th:text="${g.course.name}">Курс</td>
+            <td th:text="${g.room.name}">Зала</td>
+            <td th:text="${#temporals.format(g.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(g.endDate, 'dd.MM.yyyy')}">период</td>
+            <td th:text="${g.status.label}">Статус</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(groups)}"><td colspan="5" class="text-muted">Нямате групи</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

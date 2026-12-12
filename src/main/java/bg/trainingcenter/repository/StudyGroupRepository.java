@@ -21,4 +21,8 @@ public interface StudyGroupRepository extends JpaRepository<StudyGroup, Long> {
     // Групите, в които още може да се записва (без приключилите)
     @EntityGraph(attributePaths = {"course", "lecturer", "room"})
     List<StudyGroup> findByStatusNotOrderByStartDate(GroupStatus status);
+
+    // Групите на един преподавател (по потребителското му име)
+    @EntityGraph(attributePaths = {"course", "room"})
+    List<StudyGroup> findByLecturerUsernameOrderByStartDate(String username);
 }

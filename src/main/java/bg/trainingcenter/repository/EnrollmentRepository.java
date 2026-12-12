@@ -27,4 +27,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     @EntityGraph(attributePaths = {"student", "group", "group.course"})
     Optional<Enrollment> findWithDetailsById(Long id);
+
+    // Само записаните с даден статус (например ACTIVE) в група
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findByGroupIdAndStatusOrderByStudentFullName(Long groupId, EnrollmentStatus status);
 }

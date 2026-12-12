@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Група')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3" th:text="'Група ' + ${group.name}">Група</h1>
+    <p class="text-muted" th:text="${group.course.name} + ' · ' + ${group.room.name}">Курс · Зала</p>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row">
+        <!-- Лява колона: курсисти и занятия -->
+        <div class="col-lg-6">
+            <h2 class="h5">Курсисти</h2>
+            <table class="table table-sm table-striped">
+                <thead><tr><th>Име</th><th>Присъствия</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${enrollments}">
+                    <td th:text="${e.student.fullName}">Име</td>
+                    <td th:text="${attendance[e.id]}">0 / 0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="2" class="text-muted">Няма записани</td></tr>
+                </tbody>
+            </table>
+
+            <h2 class="h5 mt-4">Занятия</h2>
+            <table class="table table-sm">
+                <thead><tr><th>Дата</th><th>Час</th><th>Тема</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${sessions}">
+                    <td th:text="${#temporals.format(s.startTime, 'dd.MM.yyyy')}">дата</td>
+                    <td th:text="${#temporals.format(s.startTime, 'HH:mm')}">час</td>
+                    <td th:text="${s.topic}">тема</td>
+                    <td><a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/teach/groups/{g}/sessions/{s}(g=${group.id}, s=${s.id})}">Присъствия</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sessions)}"><td colspan="4" class="text-muted">Няма занятия в графика</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Дясна колона: изпити -->
+        <div class="col-lg-6">
+            <h2 class="h5">Изпити</h2>
+            <table class="table table-sm">
+                <thead><tr><th>Изпит</th><th>Дата</th><th>Макс. точки</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="x : ${exams}">
+                    <td th:text="${x.title}">Изпит</td>
+                    <td th:text="${#temporals.format(x.examDate, 'dd.MM.yyyy')}">дата</td>
+                    <td th:text="${x.maxPoints}">100</td>
+                    <td><a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/teach/groups/{g}/exams/{x}(g=${group.id}, x=${x.id})}">Резултати</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(exams)}"><td colspan="4" class="text-muted">Няма изпити</td></tr>
+                </tbody>
+            </table>
+
+            <form th:action="@{/teach/groups/{id}/exams(id=${group.id})}" method="post" class="card card-body">
+                <h3 class="h6">Нов изпит</h3>
+                <div class="row g-2">
+                    <div class="col-12"><input class="form-control" name="title" placeholder="Име, напр. Междинен тест" required></div>
+                    <div class="col-6"><input class="form-control" name="examDate" type="date" required></div>
+                    <div class="col-6"><input class="form-control" name="maxPoints" type="number" min="1" placeholder="Макс. точки" required></div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Създай изпит</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

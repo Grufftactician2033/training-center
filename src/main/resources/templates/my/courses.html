@@ -5,9 +5,9 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container">
     <h1 class="h3 mb-3">Моите курсове</h1>
-    <table class="table table-striped">
+    <table class="table table-striped align-middle">
         <thead>
-        <tr><th>Курс</th><th>Група</th><th>Период</th><th>Статус</th><th>Платено</th><th>Дължите</th></tr>
+        <tr><th>Курс</th><th>Група</th><th>Период</th><th>Статус</th><th>Присъствия</th><th>Изпити</th><th>Платено</th><th>Дължите</th></tr>
         </thead>
         <tbody>
         <tr th:each="e : ${enrollments}">
@@ -15,11 +15,17 @@
             <td th:text="${e.enrollment.group.name}">Група</td>
             <td th:text="${#temporals.format(e.enrollment.group.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(e.enrollment.group.endDate, 'dd.MM.yyyy')}">период</td>
             <td th:text="${e.enrollment.status.label}">Активен</td>
+            <td th:text="${attendance[e.enrollment.id]}">0 / 0</td>
+            <td>
+                <div th:each="r : ${results[e.enrollment.id]}"
+                     th:text="${r.exam.title} + ': ' + ${#numbers.formatDecimal(r.points, 1, 1)} + ' / ' + ${r.exam.maxPoints}">Тест: 18 / 20</div>
+                <span class="text-muted" th:if="${#lists.isEmpty(results[e.enrollment.id])}">–</span>
+            </td>
             <td th:text="${#numbers.formatDecimal(e.paid, 1, 2)} + ' лв.'">0.00</td>
             <td th:text="${#numbers.formatDecimal(e.due, 1, 2)} + ' лв.'"
                 th:classappend="${e.due > 0} ? 'text-danger fw-bold'">300.00</td>
         </tr>
-        <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="6" class="text-muted">Не сте записани в курс</td></tr>
+        <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="8" class="text-muted">Не сте записани в курс</td></tr>
         </tbody>
     </table>
 </div>

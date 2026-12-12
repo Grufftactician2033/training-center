@@ -27,6 +27,9 @@
             <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
                 <a class="nav-link" th:href="@{/manage/disciplines}">Дисциплини</a>
             </li>
+            <li class="nav-item" sec:authorize="hasRole('LECTURER')">
+                <a class="nav-link" th:href="@{/teach/groups}">Моите групи</a>
+            </li>
             <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                 <a class="nav-link" th:href="@{/my/courses}">Моите курсове</a>
             </li>
