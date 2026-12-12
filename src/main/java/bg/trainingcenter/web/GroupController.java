@@ -3,6 +3,7 @@ package bg.trainingcenter.web;
 import bg.trainingcenter.model.GroupStatus;
 import bg.trainingcenter.model.StudyGroup;
 import bg.trainingcenter.service.CatalogService;
+import bg.trainingcenter.service.EnrollmentService;
 import bg.trainingcenter.service.GroupService;
 import bg.trainingcenter.web.dto.GroupForm;
 import bg.trainingcenter.web.dto.SessionForm;
@@ -20,10 +21,13 @@ public class GroupController {
 
     private final GroupService groupService;
     private final CatalogService catalogService;
+    private final EnrollmentService enrollmentService;
 
-    public GroupController(GroupService groupService, CatalogService catalogService) {
+    public GroupController(GroupService groupService, CatalogService catalogService,
+                           EnrollmentService enrollmentService) {
         this.groupService = groupService;
         this.catalogService = catalogService;
+        this.enrollmentService = enrollmentService;
     }
 
     @GetMapping
@@ -66,6 +70,7 @@ public class GroupController {
         model.addAttribute("sessions", groupService.findSessions(id));
         model.addAttribute("studentCount", groupService.countStudents(id));
         model.addAttribute("statuses", GroupStatus.values());
+        model.addAttribute("enrollments", enrollmentService.infoForGroup(id));
         return "manage/group-detail";
     }
 

@@ -1,0 +1,32 @@
+package bg.trainingcenter.web.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+// Формата, с която организаторът регистрира курсист (ролята винаги е STUDENT)
+@Getter
+@Setter
+public class StudentForm {
+
+    @NotBlank(message = "Въведете потребителско име")
+    @Size(min = 3, max = 50, message = "Между 3 и 50 символа")
+    private String username;
+
+    @NotBlank(message = "Въведете парола")
+    @Size(min = 6, max = 100, message = "Поне 6 символа")
+    private String password;
+
+    @NotBlank(message = "Въведете име")
+    @Size(max = 100)
+    private String fullName;
+
+    @NotBlank(message = "Въведете e-mail")
+    @Email(message = "Невалиден e-mail")
+    private String email;
+
+    @Size(max = 20)
+    private String phone;
+}

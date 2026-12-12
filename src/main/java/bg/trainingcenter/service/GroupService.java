@@ -57,7 +57,7 @@ public class GroupService {
     }
 
     public long countStudents(Long groupId) {
-        return enrollmentRepository.countByGroupId(groupId);
+        return enrollmentRepository.countByGroupIdAndStatusNot(groupId, EnrollmentStatus.DROPPED);
     }
 
     @Transactional

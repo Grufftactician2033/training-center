@@ -33,6 +33,24 @@
         </div>
     </div>
 
+    <!-- Записани курсисти -->
+    <h2 class="h5">Курсисти</h2>
+    <table class="table table-sm table-striped mb-4">
+        <thead><tr><th>Име</th><th>Статус</th><th>Платено (лв.)</th><th>Дължи (лв.)</th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${enrollments}">
+            <td><a th:href="@{/manage/students/{id}(id=${e.enrollment.student.id})}"
+                   th:text="${e.enrollment.student.fullName}">Име</a></td>
+            <td th:text="${e.enrollment.status.label}">Активен</td>
+            <td th:text="${#numbers.formatDecimal(e.paid, 1, 2)}">0.00</td>
+            <td th:text="${#numbers.formatDecimal(e.due, 1, 2)}"
+                th:classappend="${e.due > 0} ? 'text-danger fw-bold'">300.00</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="4" class="text-muted">Няма записани курсисти</td></tr>
+        </tbody>
+    </table>
+
+
     <!-- График на занятията -->
     <h2 class="h5">График</h2>
     <table class="table table-sm table-striped">

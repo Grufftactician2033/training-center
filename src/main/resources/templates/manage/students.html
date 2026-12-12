@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Курсисти')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Курсисти</h1>
+        <a class="btn btn-primary" th:href="@{/manage/students/new}">Нов курсист</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <table class="table table-striped">
+        <thead><tr><th>Име</th><th>Потребителско име</th><th>E-mail</th><th>Телефон</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${students}">
+            <td><a th:href="@{/manage/students/{id}(id=${s.id})}" th:text="${s.fullName}">Име</a></td>
+            <td th:text="${s.username}">username</td>
+            <td th:text="${s.email}">mail</td>
+            <td th:text="${s.phone}">телефон</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(students)}"><td colspan="4" class="text-muted">Няма курсисти</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,6 +1,7 @@
 package bg.trainingcenter.repository;
 
 import bg.trainingcenter.model.StudyGroup;
+import bg.trainingcenter.model.GroupStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,4 +17,8 @@ public interface StudyGroupRepository extends JpaRepository<StudyGroup, Long> {
 
     @EntityGraph(attributePaths = {"course", "lecturer", "room"})
     Optional<StudyGroup> findWithDetailsById(Long id);
+
+    // Групите, в които още може да се записва (без приключилите)
+    @EntityGraph(attributePaths = {"course", "lecturer", "room"})
+    List<StudyGroup> findByStatusNotOrderByStartDate(GroupStatus status);
 }

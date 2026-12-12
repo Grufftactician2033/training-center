@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Нов курсист')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width: 600px;">
+    <h1 class="h3 mb-3">Нов курсист</h1>
+    <form th:action="@{/manage/students}" th:object="${studentForm}" method="post" class="card card-body">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"
+             th:each="err : ${#fields.globalErrors()}" th:text="${err}">Грешка</div>
+        <div class="mb-3">
+            <label class="form-label">Име и фамилия</label>
+            <input class="form-control" th:field="*{fullName}">
+            <div class="text-danger small" th:errors="*{fullName}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Потребителско име</label>
+            <input class="form-control" th:field="*{username}">
+            <div class="text-danger small" th:errors="*{username}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Парола (курсистът влиза с нея)</label>
+            <input class="form-control" type="password" th:field="*{password}">
+            <div class="text-danger small" th:errors="*{password}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">E-mail</label>
+            <input class="form-control" th:field="*{email}">
+            <div class="text-danger small" th:errors="*{email}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Телефон</label>
+            <input class="form-control" th:field="*{phone}">
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Регистрирай</button>
+            <a class="btn btn-secondary" th:href="@{/manage/students}">Отказ</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

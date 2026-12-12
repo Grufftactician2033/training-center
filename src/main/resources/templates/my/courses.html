@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Моите курсове')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Моите курсове</h1>
+    <table class="table table-striped">
+        <thead>
+        <tr><th>Курс</th><th>Група</th><th>Период</th><th>Статус</th><th>Платено</th><th>Дължите</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${enrollments}">
+            <td th:text="${e.enrollment.group.course.name}">Курс</td>
+            <td th:text="${e.enrollment.group.name}">Група</td>
+            <td th:text="${#temporals.format(e.enrollment.group.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(e.enrollment.group.endDate, 'dd.MM.yyyy')}">период</td>
+            <td th:text="${e.enrollment.status.label}">Активен</td>
+            <td th:text="${#numbers.formatDecimal(e.paid, 1, 2)} + ' лв.'">0.00</td>
+            <td th:text="${#numbers.formatDecimal(e.due, 1, 2)} + ' лв.'"
+                th:classappend="${e.due > 0} ? 'text-danger fw-bold'">300.00</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="6" class="text-muted">Не сте записани в курс</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

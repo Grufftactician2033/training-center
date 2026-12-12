@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Курсист')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3" th:text="${student.fullName}">Курсист</h1>
+    <p class="text-muted" th:text="${student.email} + ' · ' + ${student.phone ?: 'няма телефон'}">mail</p>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Записване в нова група -->
+    <form th:action="@{/manage/students/{id}/enroll(id=${student.id})}" method="post"
+          class="card card-body mb-4 d-flex flex-row gap-2 align-items-center">
+        <strong class="text-nowrap">Запиши в група:</strong>
+        <select class="form-select" name="groupId">
+            <option value="">-- изберете --</option>
+            <option th:each="g : ${groups}" th:value="${g.id}"
+                    th:text="${g.name} + ' – ' + ${g.course.name} + ' (от ' + ${#temporals.format(g.startDate, 'dd.MM.yyyy')} + ')'">Група</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Запиши</button>
+    </form>
+
+    <!-- Записвания и плащания -->
+    <h2 class="h5">Записвания</h2>
+    <table class="table align-middle">
+        <thead>
+        <tr><th>Група</th><th>Курс</th><th>Статус</th><th>Цена</th><th>Платено</th><th>Дължи</th><th>Плащане</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${enrollments}">
+            <td th:text="${e.enrollment.group.name}">Група</td>
+            <td th:text="${e.enrollment.group.course.name}">Курс</td>
+            <td th:text="${e.enrollment.status.label}">Активен</td>
+            <td th:text="${#numbers.formatDecimal(e.price, 1, 2)}">300.00</td>
+            <td th:text="${#numbers.formatDecimal(e.paid, 1, 2)}">0.00</td>
+            <td th:text="${#numbers.formatDecimal(e.due, 1, 2)}"
+                th:classappend="${e.due > 0} ? 'text-danger fw-bold'">300.00</td>
+            <td>
+                <!-- Форма за плащане: показва се само ако има какво да се плаща -->
+                <form th:if="${e.due > 0}" class="d-flex gap-1" method="post"
+                      th:action="@{/manage/students/{s}/enrollments/{e}/payments(s=${student.id}, e=${e.enrollment.id})}">
+                    <input class="form-control form-control-sm" name="amount" type="number" step="0.01" min="0.01"
+                           placeholder="Сума" style="max-width: 100px;" required>
+                    <input class="form-control form-control-sm" name="note" placeholder="Бележка" style="max-width: 140px;">
+                    <button class="btn btn-sm btn-success" type="submit">Плати</button>
+                </form>
+                <span th:unless="${e.due > 0}" class="text-success">Платено</span>
+            </td>
+            <td>
+                <form th:if="${e.enrollment.status.name() == 'ACTIVE'}" method="post"
+                      th:action="@{/manage/students/{s}/enrollments/{e}/drop(s=${student.id}, e=${e.enrollment.id})}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Отписване</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="8" class="text-muted">Още не е записан в група</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

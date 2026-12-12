@@ -16,6 +16,9 @@
                 <a class="nav-link" th:href="@{/manage/groups}">Групи</a>
             </li>
             <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                <a class="nav-link" th:href="@{/manage/students}">Курсисти</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
                 <a class="nav-link" th:href="@{/manage/courses}">Курсове</a>
             </li>
             <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
@@ -23,6 +26,9 @@
             </li>
             <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
                 <a class="nav-link" th:href="@{/manage/disciplines}">Дисциплини</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                <a class="nav-link" th:href="@{/my/courses}">Моите курсове</a>
             </li>
             <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                 <a class="nav-link" th:href="@{/admin/lecturers}">Преподаватели</a>

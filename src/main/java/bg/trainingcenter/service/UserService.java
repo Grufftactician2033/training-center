@@ -6,6 +6,7 @@ import bg.trainingcenter.model.User;
 import bg.trainingcenter.repository.DisciplineRepository;
 import bg.trainingcenter.repository.UserRepository;
 import bg.trainingcenter.web.dto.UserForm;
+import bg.trainingcenter.web.dto.StudentForm;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,21 +37,36 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    // Админът създава организатори и преподаватели
     @Transactional
     public User create(UserForm form) {
-        if (userRepository.existsByUsername(form.getUsername())) {
+        return createUser(form.getUsername(), form.getPassword(), form.getFullName(),
+                form.getEmail(), form.getPhone(), form.getRole());
+    }
+
+    // Организаторът регистрира курсисти
+    @Transactional
+    public User createStudent(StudentForm form) {
+        return createUser(form.getUsername(), form.getPassword(), form.getFullName(),
+                form.getEmail(), form.getPhone(), Role.STUDENT);
+    }
+
+    // Общата част: проверки за повторение и запис с хеширана парола
+    private User createUser(String username, String password, String fullName,
+                            String email, String phone, Role role) {
+        if (userRepository.existsByUsername(username)) {
             throw new IllegalArgumentException("Потребителското име вече е заето");
         }
-        if (userRepository.existsByEmail(form.getEmail())) {
+        if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Този e-mail вече се използва");
         }
         User user = new User();
-        user.setUsername(form.getUsername());
-        user.setPasswordHash(passwordEncoder.encode(form.getPassword()));
-        user.setFullName(form.getFullName());
-        user.setEmail(form.getEmail());
-        user.setPhone(form.getPhone());
-        user.setRole(form.getRole());
+        user.setUsername(username);
+        user.setPasswordHash(passwordEncoder.encode(password));
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setRole(role);
         User saved = userRepository.save(user);
         log.info("Създаден потребител {} с роля {}", saved.getUsername(), saved.getRole());
         return saved;
