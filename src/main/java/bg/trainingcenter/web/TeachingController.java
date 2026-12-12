@@ -1,5 +1,6 @@
 package bg.trainingcenter.web;
 
+import bg.trainingcenter.ai.RiskService;
 import bg.trainingcenter.model.Enrollment;
 import bg.trainingcenter.model.StudyGroup;
 import bg.trainingcenter.service.TeachingService;
@@ -22,9 +23,11 @@ import java.util.Map;
 public class TeachingController {
 
     private final TeachingService teachingService;
+    private final RiskService riskService;
 
-    public TeachingController(TeachingService teachingService) {
+    public TeachingController(TeachingService teachingService, RiskService riskService) {
         this.teachingService = teachingService;
+        this.riskService = riskService;
     }
 
     @GetMapping
@@ -47,6 +50,7 @@ public class TeachingController {
         model.addAttribute("attendance", attendance);
         model.addAttribute("sessions", teachingService.sessions(id));
         model.addAttribute("exams", teachingService.exams(id));
+        model.addAttribute("risks", riskService.forGroup(id));
         return "teach/group";
     }
 

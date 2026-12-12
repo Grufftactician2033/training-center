@@ -46,7 +46,7 @@
     <!-- Записани курсисти -->
     <h2 class="h5">Курсисти</h2>
     <    <table class="table table-sm table-striped mb-4">
-    <thead><tr><th>Име</th><th>Статус</th><th>Платено (лв.)</th><th>Дължи (лв.)</th><th>Удостоверение</th></tr></thead>
+    <thead><tr><th>Име</th><th>Статус</th><th>Платено (лв.)</th><th>Дължи (лв.)</th><th>Удостоверение</th><th>Риск (AI)</th></tr></thead>
     <tbody>
     <tr th:each="e : ${enrollments}">
         <td><a th:href="@{/manage/students/{id}(id=${e.enrollment.student.id})}"
@@ -68,11 +68,19 @@
             <span class="text-muted"
                   th:if="${cert == null and !(e.enrollment.status.name() == 'COMPLETED' and e.due == 0)}">–</span>
         </td>
+        <td th:with="risk=${risks[e.enrollment.id]}">
+            <!-- AI прогнозата е само за активните курсисти -->
+            <span th:if="${risk != null}" class="badge" th:classappend="${risk.css()}"
+                  th:text="${risk.level()} + ' ' + ${risk.percent()} + '%'"
+                  th:title="${risk.reasons()}">Нисък 10%</span>
+            <span th:if="${risk == null}" class="text-muted">–</span>
+        </td>
     </tr>
-    <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="5" class="text-muted">Няма записани курсисти</td></tr>
+    <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="6" class="text-muted">Няма записани курсисти</td></tr>
     </tbody>
 </table>
-
+    <p class="small text-muted mb-4">Рискът от отпадане е AI прогноза (задръж мишката върху етикета за причините).
+        <a th:href="@{/manage/ai}">Как работи?</a></p>
 
     <!-- График на занятията -->
     <h2 class="h5">График</h2>

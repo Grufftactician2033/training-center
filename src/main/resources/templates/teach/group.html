@@ -13,13 +13,16 @@
         <div class="col-lg-6">
             <h2 class="h5">Курсисти</h2>
             <table class="table table-sm table-striped">
-                <thead><tr><th>Име</th><th>Присъствия</th></tr></thead>
+                <thead><tr><th>Име</th><th>Присъствия</th><th>Риск (AI)</th><th>Причини</th></tr></thead>
                 <tbody>
                 <tr th:each="e : ${enrollments}">
                     <td th:text="${e.student.fullName}">Име</td>
                     <td th:text="${attendance[e.id]}">0 / 0</td>
+                    <td><span class="badge" th:classappend="${risks[e.id].css()}"
+                              th:text="${risks[e.id].level()} + ' ' + ${risks[e.id].percent()} + '%'">Нисък 10%</span></td>
+                    <td class="small" th:text="${risks[e.id].reasons()}">причини</td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="2" class="text-muted">Няма записани</td></tr>
+                <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="4" class="text-muted">Няма записани</td></tr>
                 </tbody>
             </table>
 

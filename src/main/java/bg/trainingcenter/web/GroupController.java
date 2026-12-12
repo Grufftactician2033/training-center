@@ -1,5 +1,6 @@
 package bg.trainingcenter.web;
 
+import bg.trainingcenter.ai.RiskService;
 import bg.trainingcenter.model.GroupStatus;
 import bg.trainingcenter.model.StudyGroup;
 import bg.trainingcenter.service.CatalogService;
@@ -24,13 +25,16 @@ public class GroupController {
     private final CatalogService catalogService;
     private final EnrollmentService enrollmentService;
     private final CertificateService certificateService;
+    private final RiskService riskService;
 
     public GroupController(GroupService groupService, CatalogService catalogService,
-                           EnrollmentService enrollmentService, CertificateService certificateService) {
+                           EnrollmentService enrollmentService, CertificateService certificateService,
+                           RiskService riskService) {
         this.groupService = groupService;
         this.catalogService = catalogService;
         this.enrollmentService = enrollmentService;
         this.certificateService = certificateService;
+        this.riskService = riskService;
     }
 
     @GetMapping
@@ -76,6 +80,8 @@ public class GroupController {
         model.addAttribute("statuses", java.util.List.of(GroupStatus.PLANNED, GroupStatus.ACTIVE));
         model.addAttribute("enrollments", enrollmentService.infoForGroup(id));
         model.addAttribute("certificates", certificateService.byEnrollmentForGroup(id));
+        // AI прогноза за риск от отпадане (само за активните курсисти)
+        model.addAttribute("risks", riskService.forGroup(id));
         return "manage/group-detail";
     }
 

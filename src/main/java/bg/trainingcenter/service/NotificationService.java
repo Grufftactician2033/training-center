@@ -1,5 +1,6 @@
 package bg.trainingcenter.service;
 
+import bg.trainingcenter.ai.RiskService;
 import bg.trainingcenter.model.*;
 import bg.trainingcenter.repository.*;
 import org.apache.logging.log4j.LogManager;
@@ -27,15 +28,18 @@ public class NotificationService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudyGroupRepository groupRepository;
     private final PaymentRepository paymentRepository;
+    private final RiskService riskService;
 
     public NotificationService(NotificationRepository notificationRepository,
                                EnrollmentRepository enrollmentRepository,
                                StudyGroupRepository groupRepository,
-                               PaymentRepository paymentRepository) {
+                               PaymentRepository paymentRepository,
+                               RiskService riskService) {
         this.notificationRepository = notificationRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.groupRepository = groupRepository;
         this.paymentRepository = paymentRepository;
+        this.riskService = riskService;
     }
 
     // ---------- Четене ----------
@@ -126,6 +130,17 @@ public class NotificationService {
                 String message = "Имате неплатени " + due.setScale(2) + " лв. за курса „"
                         + e.getGroup().getCourse().getName() + "“ (група „" + e.getGroup().getName() + "“).";
                 if (sendOnce(e.getStudent(), NotificationType.PAYMENT_DUE, message)) {
+                    created++;
+                }
+            }
+        }
+
+        // 3) AI: висок риск от отпадане - предупреждаваме преподавателя (само за текущи групи)
+        for (Enrollment e : enrollmentRepository.findByStatus(EnrollmentStatus.ACTIVE)) {
+            if (e.getGroup().getStatus() == GroupStatus.ACTIVE && riskService.predict(e).isHigh()) {
+                String message = "Курсистът " + e.getStudent().getFullName() + " (група „" + e.getGroup().getName()
+                        + "“) е с висок риск от отпадане според AI прогнозата. Вижте групата за подробности.";
+                if (sendOnce(e.getGroup().getLecturer(), NotificationType.RISK_ALERT, message)) {
                     created++;
                 }
             }

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI модел')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">AI модел: риск от отпадане</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card card-body mb-4">
+        <p>За всеки активен курсист системата изчислява <strong>вероятност да се откаже</strong> от курса.
+            Използва се <strong>логистична регресия</strong>: модел за машинно обучение, който се учи от
+            минали случаи с известен край (завършил или отказал се).</p>
+        <p class="mb-1">Признаци, по които моделът преценява (всички от 0 до 1):</p>
+        <ul class="mb-0">
+            <li>дял на присъствията на отбелязаните занятия;</li>
+            <li>среден резултат от изпитите (ако няма изпити, се приема 70%);</li>
+            <li>каква част от цената на курса е платена.</li>
+        </ul>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h2 class="h5">Обучение</h2>
+            <table class="table table-sm">
+                <tr><th>Начални примери (resources/ai/training-data.csv)</th><td th:text="${info.starterSamples}">200</td></tr>
+                <tr><th>Реални примери от базата</th><td th:text="${info.historySamples}">0</td></tr>
+                <tr><th>Общо примери</th><td th:text="${info.totalSamples()}">200</td></tr>
+                <tr><th>Точност при проверка (20% от примерите)</th>
+                    <td th:text="${info.accuracyPercent()} + '% (' + ${info.testSamples} + ' примера)'">85%</td></tr>
+            </table>
+            <form method="post" th:action="@{/manage/ai/retrain}">
+                <button class="btn btn-outline-primary" type="submit">Обучи модела наново</button>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <h2 class="h5">Научени тегла</h2>
+            <table class="table table-sm">
+                <thead><tr><th>Признак</th><th>Тегло</th></tr></thead>
+                <tbody>
+                <tr th:each="name, st : ${featureNames}">
+                    <td th:text="${name}">Признак</td>
+                    <td th:text="${#numbers.formatDecimal(info.weights[st.index], 1, 2)}">-5.00</td>
+                </tr>
+                <tr><td>Свободен член (bias)</td><td th:text="${#numbers.formatDecimal(info.bias, 1, 2)}">6.00</td></tr>
+                </tbody>
+            </table>
+            <p class="small text-muted">Отрицателно тегло означава: колкото по-голяма е стойността на признака,
+                толкова по-малък е рискът. Нива на риска: нисък (под 30%), среден (30–60%), висок (над 60%).</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
