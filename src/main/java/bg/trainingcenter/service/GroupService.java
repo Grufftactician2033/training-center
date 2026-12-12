@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 // Учебни групи и техният график (занятия)
@@ -17,6 +18,7 @@ import java.util.List;
 public class GroupService {
 
     private static final Logger log = LogManager.getLogger(GroupService.class);
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private final StudyGroupRepository groupRepository;
     private final ClassSessionRepository sessionRepository;
@@ -24,19 +26,22 @@ public class GroupService {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final NotificationService notificationService;
 
     public GroupService(StudyGroupRepository groupRepository,
                         ClassSessionRepository sessionRepository,
                         CourseRepository courseRepository,
                         RoomRepository roomRepository,
                         UserRepository userRepository,
-                        EnrollmentRepository enrollmentRepository) {
+                        EnrollmentRepository enrollmentRepository,
+                        NotificationService notificationService) {
         this.groupRepository = groupRepository;
         this.sessionRepository = sessionRepository;
         this.courseRepository = courseRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
+        this.notificationService = notificationService;
     }
 
     public List<StudyGroup> findAll() {
@@ -92,6 +97,12 @@ public class GroupService {
     @Transactional
     public void changeStatus(Long groupId, GroupStatus status) {
         StudyGroup group = getGroup(groupId);
+        if (group.getStatus() == GroupStatus.COMPLETED) {
+            throw new IllegalArgumentException("Групата е приключила и статусът ѝ не може да се променя");
+        }
+        if (status == GroupStatus.COMPLETED) {
+            throw new IllegalArgumentException("За приключване използвайте бутона „Приключи групата“");
+        }
         group.setStatus(status);
         log.info("Група {} е със статус {}", group.getName(), status);
     }
@@ -117,9 +128,10 @@ public class GroupService {
         session.setStartTime(start);
         session.setEndTime(end);
         session.setTopic(form.getTopic());
-        // В етап 7 тук ще изпращаме известие "промяна на график"
+        ClassSession saved = sessionRepository.save(session);
         log.info("Добавено занятие за група {}: {} - {}", group.getName(), start, end);
-        return sessionRepository.save(session);
+        notificationService.scheduleChanged(group, "добавено занятие на " + start.format(DATE_TIME) + ".");
+        return saved;
     }
 
     @Transactional
@@ -128,6 +140,8 @@ public class GroupService {
                 .filter(s -> s.getGroup().getId().equals(groupId))
                 .orElseThrow(() -> new IllegalArgumentException("Няма такова занятие"));
         sessionRepository.delete(session);
+        notificationService.scheduleChanged(session.getGroup(),
+                "отменено занятие на " + session.getStartTime().format(DATE_TIME) + ".");
         log.info("Изтрито занятие {} от група {}", sessionId, groupId);
     }
 }

@@ -27,6 +27,9 @@
             <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
                 <a class="nav-link" th:href="@{/manage/disciplines}">Дисциплини</a>
             </li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                <a class="nav-link" th:href="@{/manage/reports}">Справки</a>
+            </li>
             <li class="nav-item" sec:authorize="hasRole('LECTURER')">
                 <a class="nav-link" th:href="@{/teach/groups}">Моите групи</a>
             </li>
@@ -40,6 +43,12 @@
                 <a class="nav-link" th:href="@{/admin/users}">Потребители</a>
             </li>
         </ul>
+        <!-- Известия с брой непрочетени (unreadCount идва от GlobalModelAttributes) -->
+        <a class="nav-link text-white me-3" sec:authorize="isAuthenticated()" th:href="@{/notifications}">
+            Известия
+            <span class="badge bg-danger" th:if="${unreadCount != null and unreadCount > 0}"
+                  th:text="${unreadCount}">1</span>
+        </a>
         <span class="navbar-text me-3" sec:authorize="isAuthenticated()">
             <span sec:authentication="name">потребител</span>
         </span>

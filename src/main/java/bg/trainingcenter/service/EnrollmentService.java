@@ -125,7 +125,7 @@ public class EnrollmentService {
                 .orElseThrow(() -> new IllegalArgumentException("Няма такова записване"));
     }
 
-    private EnrollmentInfo toInfo(Enrollment enrollment) {
+    public EnrollmentInfo toInfo(Enrollment enrollment) {
         BigDecimal price = enrollment.getGroup().getCourse().getPrice();
         BigDecimal paid = paymentRepository.sumByEnrollmentId(enrollment.getId());
         return new EnrollmentInfo(enrollment, price, paid);

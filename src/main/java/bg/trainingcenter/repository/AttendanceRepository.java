@@ -17,4 +17,9 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     // На колко занятия е присъствал
     long countByEnrollmentIdAndPresentTrue(Long enrollmentId);
+
+    // Отбелязани присъствия в цяла група и колко от тях са „присъствал“ (за справката)
+    long countBySessionGroupId(Long groupId);
+
+    long countBySessionGroupIdAndPresentTrue(Long groupId);
 }

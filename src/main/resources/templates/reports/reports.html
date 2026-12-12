@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Справки')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Справки</h1>
+
+    <!-- Избор на период. Формата е GET, затова датите отиват в адреса -->
+    <form class="row g-2 align-items-end mb-4" method="get" th:action="@{/manage/reports}">
+        <div class="col-auto">
+            <label class="form-label">От</label>
+            <input class="form-control" type="date" name="from" th:value="${from}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label">До</label>
+            <input class="form-control" type="date" name="to" th:value="${to}">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" type="submit">Покажи</button>
+        </div>
+    </form>
+
+    <!-- Една карта за всяка справка -->
+    <div class="card mb-4" th:each="t : ${tables}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong th:text="${t.title}">Справка</strong>
+            <a class="btn btn-sm btn-outline-secondary"
+               th:href="@{/manage/reports/{key}.csv(key=${t.key}, from=${from}, to=${to})}">Свали CSV</a>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm table-striped mb-2">
+                <thead><tr><th th:each="h : ${t.headers}" th:text="${h}">Колона</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${t.rows}">
+                    <td th:each="cell : ${row}" th:text="${cell}">стойност</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(t.rows)}">
+                    <td th:colspan="${#lists.size(t.headers)}" class="text-muted">Няма данни за периода</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="mb-0 small text-muted" th:text="${t.summary}">Обобщение</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

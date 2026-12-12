@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Удостоверение')}"></head>
+<body>
+<!-- d-print-none = не се отпечатва -->
+<div class="d-print-none">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+</div>
+<div class="container">
+    <div class="text-end mb-3 d-print-none">
+        <button class="btn btn-primary" onclick="window.print()">Печат</button>
+    </div>
+    <div class="border border-3 border-primary p-5 text-center">
+        <p class="text-uppercase text-muted mb-1">Учебен център</p>
+        <h1 class="display-5 mb-4">УДОСТОВЕРЕНИЕ</h1>
+        <p class="mb-1" th:text="'№ ' + ${certificate.number}">№ TC-2026-00001</p>
+        <p class="mb-4" th:text="'Издадено на ' + ${#temporals.format(certificate.issuedAt, 'dd.MM.yyyy')}">Издадено на</p>
+        <p class="lead mb-1">Удостоверява се, че</p>
+        <h2 class="mb-3" th:text="${certificate.enrollment.student.fullName}">Име на курсиста</h2>
+        <p class="lead mb-1">успешно завърши курса</p>
+        <h3 class="mb-3" th:text="'„' + ${certificate.enrollment.group.course.name} + '“'">Курс</h3>
+        <p class="mb-1">
+            <span th:text="'Ниво: ' + ${certificate.enrollment.group.course.level.label}">Ниво</span>,
+            <span th:text="'хорариум: ' + ${certificate.enrollment.group.course.hours} + ' учебни часа'">часове</span>
+        </p>
+        <p class="mb-5" th:text="'Период: ' + ${#temporals.format(certificate.enrollment.group.startDate, 'dd.MM.yyyy')}
+                + ' – ' + ${#temporals.format(certificate.enrollment.group.endDate, 'dd.MM.yyyy')}">Период</p>
+        <div class="row mt-5">
+            <div class="col">
+                <p class="mb-0">………………………</p>
+                <p class="small" th:text="${certificate.enrollment.group.lecturer.fullName}">Преподавател</p>
+            </div>
+            <div class="col">
+                <p class="mb-0">………………………</p>
+                <p class="small">Директор</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -31,4 +31,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     // Само записаните с даден статус (например ACTIVE) в група
     @EntityGraph(attributePaths = "student")
     List<Enrollment> findByGroupIdAndStatusOrderByStudentFullName(Long groupId, EnrollmentStatus status);
+
+    // Всички записвания с даден статус (за известието „непогасено задължение“)
+    @EntityGraph(attributePaths = {"student", "group", "group.course"})
+    List<Enrollment> findByStatus(EnrollmentStatus status);
 }

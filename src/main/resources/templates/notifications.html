@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Известия')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Известия</h1>
+        <!-- Само за администратор и организатор -->
+        <form sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')" method="post" th:action="@{/manage/notifications/run}">
+            <button class="btn btn-sm btn-outline-primary" type="submit">Провери за нови известия сега</button>
+        </form>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <ul class="list-group">
+        <li class="list-group-item" th:each="n : ${notifications}"
+            th:classappend="${!n.read} ? 'list-group-item-warning'">
+            <div class="d-flex justify-content-between">
+                <span>
+                    <span class="badge bg-secondary me-2" th:text="${n.type.label}">Тип</span>
+                    <span th:text="${n.message}">Съобщение</span>
+                </span>
+                <small class="text-muted text-nowrap ms-3"
+                       th:text="${#temporals.format(n.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2027 08:00</small>
+            </div>
+        </li>
+        <li class="list-group-item text-muted" th:if="${#lists.isEmpty(notifications)}">Нямате известия</li>
+    </ul>
+</div>
+</body>
+</html>

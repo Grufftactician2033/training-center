@@ -3,6 +3,7 @@ package bg.trainingcenter.web;
 import bg.trainingcenter.model.GroupStatus;
 import bg.trainingcenter.model.StudyGroup;
 import bg.trainingcenter.service.CatalogService;
+import bg.trainingcenter.service.CertificateService;
 import bg.trainingcenter.service.EnrollmentService;
 import bg.trainingcenter.service.GroupService;
 import bg.trainingcenter.web.dto.GroupForm;
@@ -22,12 +23,14 @@ public class GroupController {
     private final GroupService groupService;
     private final CatalogService catalogService;
     private final EnrollmentService enrollmentService;
+    private final CertificateService certificateService;
 
     public GroupController(GroupService groupService, CatalogService catalogService,
-                           EnrollmentService enrollmentService) {
+                           EnrollmentService enrollmentService, CertificateService certificateService) {
         this.groupService = groupService;
         this.catalogService = catalogService;
         this.enrollmentService = enrollmentService;
+        this.certificateService = certificateService;
     }
 
     @GetMapping
@@ -69,16 +72,22 @@ public class GroupController {
         model.addAttribute("group", groupService.getGroup(id));
         model.addAttribute("sessions", groupService.findSessions(id));
         model.addAttribute("studentCount", groupService.countStudents(id));
-        model.addAttribute("statuses", GroupStatus.values());
+        // „Приключила“ не е в списъка: за нея има отделен бутон
+        model.addAttribute("statuses", java.util.List.of(GroupStatus.PLANNED, GroupStatus.ACTIVE));
         model.addAttribute("enrollments", enrollmentService.infoForGroup(id));
+        model.addAttribute("certificates", certificateService.byEnrollmentForGroup(id));
         return "manage/group-detail";
     }
 
     @PostMapping("/{id}/status")
     public String changeStatus(@PathVariable Long id, @RequestParam GroupStatus status,
                                RedirectAttributes redirect) {
-        groupService.changeStatus(id, status);
-        redirect.addFlashAttribute("success", "Статусът е променен");
+        try {
+            groupService.changeStatus(id, status);
+            redirect.addFlashAttribute("success", "Статусът е променен");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/manage/groups/" + id;
     }
 

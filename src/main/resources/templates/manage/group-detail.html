@@ -20,7 +20,11 @@
                     <span th:text="${#temporals.format(group.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(group.endDate, 'dd.MM.yyyy')}">период</span></p>
                 <p class="mb-1"><strong>Курсисти:</strong>
                     <span th:text="${studentCount} + ' / ' + ${group.maxStudents}">0 / 20</span></p>
+                <!-- Приключилата група само показва статуса си -->
+                <p class="mb-1" th:if="${group.status.name() == 'COMPLETED'}">
+                    <strong>Статус:</strong> <span th:text="${group.status.label}">Приключила</span></p>
                 <form class="d-flex gap-2 align-items-center" method="post"
+                      th:unless="${group.status.name() == 'COMPLETED'}"
                       th:action="@{/manage/groups/{id}/status(id=${group.id})}">
                     <strong>Статус:</strong>
                     <select class="form-select form-select-sm w-auto" name="status">
@@ -29,26 +33,45 @@
                     </select>
                     <button class="btn btn-sm btn-outline-primary" type="submit">Смени</button>
                 </form>
+                <!-- Приключване: активните курсисти завършват, платилите получават удостоверение -->
+                <form class="mt-2" method="post" th:unless="${group.status.name() == 'COMPLETED'}"
+                      th:action="@{/manage/groups/{id}/complete(id=${group.id})}"
+                      onsubmit="return confirm('Да приключи ли групата? Това не може да се отмени.');">
+                    <button class="btn btn-sm btn-success" type="submit">Приключи групата</button>
+                </form>
             </div>
         </div>
     </div>
 
     <!-- Записани курсисти -->
     <h2 class="h5">Курсисти</h2>
-    <table class="table table-sm table-striped mb-4">
-        <thead><tr><th>Име</th><th>Статус</th><th>Платено (лв.)</th><th>Дължи (лв.)</th></tr></thead>
-        <tbody>
-        <tr th:each="e : ${enrollments}">
-            <td><a th:href="@{/manage/students/{id}(id=${e.enrollment.student.id})}"
-                   th:text="${e.enrollment.student.fullName}">Име</a></td>
-            <td th:text="${e.enrollment.status.label}">Активен</td>
-            <td th:text="${#numbers.formatDecimal(e.paid, 1, 2)}">0.00</td>
-            <td th:text="${#numbers.formatDecimal(e.due, 1, 2)}"
-                th:classappend="${e.due > 0} ? 'text-danger fw-bold'">300.00</td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="4" class="text-muted">Няма записани курсисти</td></tr>
-        </tbody>
-    </table>
+    <    <table class="table table-sm table-striped mb-4">
+    <thead><tr><th>Име</th><th>Статус</th><th>Платено (лв.)</th><th>Дължи (лв.)</th><th>Удостоверение</th></tr></thead>
+    <tbody>
+    <tr th:each="e : ${enrollments}">
+        <td><a th:href="@{/manage/students/{id}(id=${e.enrollment.student.id})}"
+               th:text="${e.enrollment.student.fullName}">Име</a></td>
+        <td th:text="${e.enrollment.status.label}">Активен</td>
+        <td th:text="${#numbers.formatDecimal(e.paid, 1, 2)}">0.00</td>
+        <td th:text="${#numbers.formatDecimal(e.due, 1, 2)}"
+            th:classappend="${e.due > 0} ? 'text-danger fw-bold'">300.00</td>
+        <td th:with="cert=${certificates[e.enrollment.id]}">
+            <!-- Има удостоверение: линк към него -->
+            <a th:if="${cert != null}" th:href="@{/certificates/{id}(id=${cert.id})}"
+               th:text="${cert.number}">TC-2026-00001</a>
+            <!-- Завършил и всичко платено, но още няма удостоверение: бутон -->
+            <form th:if="${cert == null and e.enrollment.status.name() == 'COMPLETED' and e.due == 0}"
+                  method="post"
+                  th:action="@{/manage/groups/{g}/enrollments/{e}/certificate(g=${group.id}, e=${e.enrollment.id})}">
+                <button class="btn btn-sm btn-outline-success" type="submit">Издай</button>
+            </form>
+            <span class="text-muted"
+                  th:if="${cert == null and !(e.enrollment.status.name() == 'COMPLETED' and e.due == 0)}">–</span>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="5" class="text-muted">Няма записани курсисти</td></tr>
+    </tbody>
+</table>
 
 
     <!-- График на занятията -->

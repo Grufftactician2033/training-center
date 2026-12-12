@@ -16,4 +16,8 @@ public interface ExamResultRepository extends JpaRepository<ExamResult, Long> {
     // Резултатите на един курсист в група, заедно с изпита
     @EntityGraph(attributePaths = "exam")
     List<ExamResult> findByEnrollmentIdOrderByExamExamDate(Long enrollmentId);
+
+    // Всички резултати от изпитите на една група (за справката)
+    @EntityGraph(attributePaths = "exam")
+    List<ExamResult> findByExamGroupId(Long groupId);
 }

@@ -3,6 +3,7 @@ package bg.trainingcenter.web;
 import bg.trainingcenter.model.ExamResult;
 import bg.trainingcenter.model.User;
 import bg.trainingcenter.repository.UserRepository;
+import bg.trainingcenter.service.CertificateService;
 import bg.trainingcenter.service.EnrollmentInfo;
 import bg.trainingcenter.service.EnrollmentService;
 import bg.trainingcenter.service.TeachingService;
@@ -22,12 +23,14 @@ public class MyController {
     private final UserRepository userRepository;
     private final EnrollmentService enrollmentService;
     private final TeachingService teachingService;
+    private final CertificateService certificateService;
 
     public MyController(UserRepository userRepository, EnrollmentService enrollmentService,
-                        TeachingService teachingService) {
+                        TeachingService teachingService, CertificateService certificateService) {
         this.userRepository = userRepository;
         this.enrollmentService = enrollmentService;
         this.teachingService = teachingService;
+        this.certificateService = certificateService;
     }
 
     // Authentication е влезлият потребител; по името му намираме записа в базата
@@ -47,6 +50,8 @@ public class MyController {
         model.addAttribute("enrollments", enrollments);
         model.addAttribute("attendance", attendance);
         model.addAttribute("results", results);
+        model.addAttribute("certificates", certificateService.byEnrollment(
+                enrollments.stream().map(i -> i.getEnrollment().getId()).toList()));
         return "my/courses";
     }
 }
